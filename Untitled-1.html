@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Fidélité</title>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            margin-right: 10px;
+            width: calc(50% - 5px);
+            display: inline-block;
+        }
+
+        .btn-primary {
+            width: calc(50% - 5px);
+            display: inline-block;
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 20px rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .question {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .question h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .radio-option:hover {
+            background: #e9ecef;
+        }
+
+        .radio-option input[type="radio"] {
+            width: auto;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .result-card {
+            text-align: center;
+            padding: 40px 30px;
+        }
+
+        .result-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .result-percentage {
+            font-size: 72px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .result-description {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .result-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .result-details h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .result-details p {
+            color: #666;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .logo h1 {
+                font-size: 24px;
+            }
+
+            .btn-secondary, .btn-primary {
+                width: 100%;
+                margin: 5px 0;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .result-percentage {
+                font-size: 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>💕 Test de Fidélité</h1>
+            <p>Découvrez votre niveau de fidélité</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <!-- Section Inscription -->
+        <div class="form-section active" id="inscriptionSection">
+            <h2 style="margin-bottom: 20px; color: #333;">Inscription</h2>
+            <form id="inscriptionForm">
+                <div class="form-group">
+                    <label>Nom complet *</label>
+                    <input type="text" id="nom" required placeholder="Votre nom complet">
+                </div>
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" id="email" required placeholder="votre@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Téléphone *</label>
+                    <input type="tel" id="telephone" required placeholder="+225 XX XX XX XX XX">
+                </div>
+                <div class="form-group">
+                    <label>Âge *</label>
+                    <input type="number" id="age" min="18" max="100" required placeholder="18">
+                </div>
+                <div class="form-group">
+                    <label>Sexe *</label>
+                    <select id="sexe" required>
+                        <option value="">Sélectionnez...</option>
+                        <option value="Homme">Homme</option>
+                        <option value="Femme">Femme</option>
+                        <option value="Autre">Autre</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Nom de votre partenaire *</label>
+                    <input type="text" id="partenaire" required placeholder="Nom de votre partenaire">
+                </div>
+                <button type="submit" class="btn">Commencer le Test</button>
+            </form>
+        </div>
+
+        <!-- Section Test -->
+        <div class="form-section" id="testSection">
+            <h2 style="margin-bottom: 20px; color: #333;">Questionnaire</h2>
+            <form id="testForm">
+                <div class="question">
+                    <h3>1. Êtes-vous actuellement en couple ?</h3>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="q1" value="Oui, en relation sérieuse" data-points="25" required>
+                            <span>Oui, en relation sérieuse</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q1" value="Oui, relation occasionnelle" data-points="15">
+                            <span>Oui, relation occasionnelle</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q1" value="Non, célibataire" data-points="5">
+                            <span>Non, célibataire</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q1" value="C'est compliqué" data-points="10">
+                            <span>C'est compliqué</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <h3>2. Avez-vous déjà été infidèle ?</h3>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="q2" value="Jamais" data-points="25" required>
+                            <span>Jamais</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q2" value="Une fois" data-points="10">
+                            <span>Une fois</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q2" value="Plusieurs fois" data-points="0">
+                            <span>Plusieurs fois</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q2" value="Préfère ne pas répondre" data-points="5">
+                            <span>Préfère ne pas répondre</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <h3>3. Comment réagiriez-vous à une tentative de séduction ?</h3>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="q3" value="Je refuse poliment" data-points="20" required>
+                            <span>Je refuse poliment</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q3" value="J'apprécie le compliment mais je reste fidèle" data-points="15">
+                            <span>J'apprécie le compliment mais je reste fidèle</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q3" value="Ça dépend de la personne" data-points="5">
+                            <span>Ça dépend de la personne</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q3" value="Je serais tenté(e)" data-points="0">
+                            <span>Je serais tenté(e)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <h3>4. La fidélité est-elle importante pour vous ?</h3>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="q4" value="Absolument essentielle" data-points="20" required>
+                            <span>Absolument essentielle</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q4" value="Importante mais pas primordiale" data-points="15">
+                            <span>Importante mais pas primordiale</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q4" value="Pas vraiment" data-points="5">
+                            <span>Pas vraiment</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q4" value="Je n'y crois pas" data-points="0">
+                            <span>Je n'y crois pas</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <h3>5. Utilisez-vous des applications de rencontre ?</h3>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="q5" value="Non, jamais" data-points="10" required>
+                            <span>Non, jamais</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q5" value="J'en avais mais je les ai supprimées" data-points="7">
+                            <span>J'en avais mais je les ai supprimées</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q5" value="Oui, mais juste pour regarder" data-points="3">
+                            <span>Oui, mais juste pour regarder</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="q5" value="Oui, activement" data-points="0">
+                            <span>Oui, activement</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Commentaires additionnels (optionnel)</label>
+                    <textarea id="commentaires" placeholder="Partagez vos pensées..."></textarea>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" onclick="retourInscription()">Retour</button>
+                    <button type="submit" class="btn btn-primary">Soumettre</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Section Chargement -->
+        <div class="form-section" id="loadingSection">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p style="color: #666; font-size: 16px;">Analyse de vos réponses en cours...</p>
+            </div>
+        </div>
+
+        <!-- Section Résultats -->
+        <div class="form-section" id="resultSection">
+            <div class="result-card">
+                <div class="result-icon" id="resultIcon">💕</div>
+                <div class="result-percentage" id="resultPercentage">0%</div>
+                <h2 class="result-title" id="resultTitle">Votre Score de Fidélité</h2>
+                <p class="result-description" id="resultDescription"></p>
+                
+                <div class="result-details">
+                    <h3>Détails de votre profil</h3>
+                    <p id="resultDetails"></p>
+                </div>
+
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; margin-top: 20px; text-align: center;">
+                    <p style="font-size: 18px; font-weight: 600; margin: 0;">
+                        ✨ Haniel Djéblé vous remercie pour votre test ! ✨
+                    </p>
+                </div>
+
+                <button class="btn" onclick="location.reload()" style="margin-top: 20px;">Faire un nouveau test</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialiser EmailJS avec la clé publique
+        (function() {
+            emailjs.init('HxVreKjMRIlu3SaTG');
+        })();
+
+        let userData = {};
+        let currentStep = 1;
+        const totalSteps = 2;
+
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.form-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        function retourInscription() {
+            currentStep = 1;
+            updateProgress();
+            showSection('inscriptionSection');
+        }
+
+        function calculateScore(testData) {
+            let totalPoints = 0;
+            const maxPoints = 100;
+
+            // Récupérer les points de chaque réponse
+            totalPoints += parseInt(testData.q1Points);
+            totalPoints += parseInt(testData.q2Points);
+            totalPoints += parseInt(testData.q3Points);
+            totalPoints += parseInt(testData.q4Points);
+            totalPoints += parseInt(testData.q5Points);
+
+            const percentage = totalPoints;
+
+            let category, description, icon;
+
+            if (percentage >= 90) {
+                category = "Fidélité Exemplaire";
+                description = "Vous êtes extrêmement fidèle et engagé(e) dans votre relation. Votre loyauté est remarquable et vous accordez une grande importance aux valeurs de confiance et d'engagement.";
+                icon = "🏆";
+            } else if (percentage >= 75) {
+                category = "Très Fidèle";
+                description = "Vous démontrez un fort niveau de fidélité. Vous valorisez votre relation et faites des efforts constants pour maintenir la confiance avec votre partenaire.";
+                icon = "⭐";
+            } else if (percentage >= 60) {
+                category = "Fidélité Modérée";
+                description = "Vous montrez un engagement raisonnable, mais il y a des aspects de la fidélité qui pourraient être renforcés. La communication avec votre partenaire pourrait être bénéfique.";
+                icon = "💛";
+            } else if (percentage >= 40) {
+                category = "Fidélité Fragile";
+                description = "Votre niveau de fidélité présente des défis. Il serait important de réfléchir à vos priorités relationnelles et peut-être de discuter ouvertement avec votre partenaire.";
+                icon = "⚠️";
+            } else {
+                category = "Attention Requise";
+                description = "Les résultats suggèrent des difficultés importantes avec la fidélité. Une réflexion profonde sur vos engagements et peut-être un accompagnement pourrait être utile.";
+                icon = "🔴";
+            }
+
+            return { percentage, category, description, icon };
+        }
+
+        // Gestion du formulaire d'inscription
+        document.getElementById('inscriptionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            userData = {
+                nom: document.getElementById('nom').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                telephone: document.getElementById('telephone').value.trim(),
+                age: document.getElementById('age').value,
+                sexe: document.getElementById('sexe').value,
+                partenaire: document.getElementById('partenaire').value.trim()
+            };
+
+            currentStep = 2;
+            updateProgress();
+            showSection('testSection');
+            window.scrollTo(0, 0);
+        });
+
+        // Gestion du formulaire de test
+        document.getElementById('testForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Vérifier que toutes les questions ont une réponse
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            const q3 = document.querySelector('input[name="q3"]:checked');
+            const q4 = document.querySelector('input[name="q4"]:checked');
+            const q5 = document.querySelector('input[name="q5"]:checked');
+
+            if (!q1 || !q2 || !q3 || !q4 || !q5) {
+                alert('Veuillez répondre à toutes les questions obligatoires.');
+                return;
+            }
+
+            showSection('loadingSection');
+
+            const testData = {
+                q1: q1.value,
+                q1Points: q1.dataset.points,
+                q2: q2.value,
+                q2Points: q2.dataset.points,
+                q3: q3.value,
+                q3Points: q3.dataset.points,
+                q4: q4.value,
+                q4Points: q4.dataset.points,
+                q5: q5.value,
+                q5Points: q5.dataset.points,
+                commentaires: document.getElementById('commentaires').value.trim()
+            };
+
+            // Calculer le score
+            const result = calculateScore(testData);
+
+            // Préparer les paramètres pour EmailJS
+            const templateParams = {
+                from_name: userData.nom,
+                user_email: userData.email,
+                user_phone: userData.telephone,
+                user_age: userData.age,
+                user_sexe: userData.sexe,
+                partner_name: userData.partenaire,
+                answer_1: testData.q1,
+                answer_2: testData.q2,
+                answer_3: testData.q3,
+                answer_4: testData.q4,
+                answer_5: testData.q5,
+                user_comments: testData.commentaires || 'Aucun commentaire',
+                final_score: result.percentage + '%',
+                fidelity_category: result.category,
+                result_description: result.description,
+                test_date: new Date().toLocaleString('fr-FR', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }),
+                message: `
+NOUVEAU TEST DE FIDÉLITÉ REÇU
+==============================
+
+📋 INFORMATIONS PERSONNELLES
+----------------------------
+Nom complet: ${userData.nom}
+Email: ${userData.email}
+Téléphone: ${userData.telephone}
+Âge: ${userData.age} ans
+Sexe: ${userData.sexe}
+Nom du partenaire: ${userData.partenaire}
+
+❓ RÉPONSES AUX QUESTIONS
+------------------------
+Question 1 - En couple?: ${testData.q1} (${testData.q1Points} points)
+Question 2 - Déjà été infidèle?: ${testData.q2} (${testData.q2Points} points)
+Question 3 - Réaction à la séduction?: ${testData.q3} (${testData.q3Points} points)
+Question 4 - Importance de la fidélité?: ${testData.q4} (${testData.q4Points} points)
+Question 5 - Apps de rencontre?: ${testData.q5} (${testData.q5Points} points)
+
+💬 COMMENTAIRES
+--------------
+${testData.commentaires || 'Aucun commentaire additionnel'}
+
+📊 RÉSULTAT FINAL
+-----------------
+Score de fidélité: ${result.percentage}%
+Catégorie: ${result.category}
+Description: ${result.description}
+
+📅 Date du test: ${new Date().toLocaleString('fr-FR', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })}
+                `
+            };
+
+            // Envoyer l'email via EmailJS
+            emailjs.send('service_eohctar', 'template_gqz33dm', templateParams)
+                .then(function(response) {
+                    console.log('Email envoyé avec succès!', response.status, response.text);
+                    
+                    // Afficher les résultats à l'utilisateur
+                    document.getElementById('resultIcon').textContent = result.icon;
+                    document.getElementById('resultPercentage').textContent = result.percentage + '%';
+                    document.getElementById('resultTitle').textContent = result.category;
+                    document.getElementById('resultDescription').textContent = result.description;
+                    document.getElementById('resultDetails').innerHTML = `
+                        <strong>Participant:</strong> ${userData.nom}<br>
+                        <strong>Partenaire:</strong> ${userData.partenaire}<br>
+                        <strong>Date du test:</strong> ${new Date().toLocaleDateString('fr-FR')}
+                    `;
+                    
+                    showSection('resultSection');
+                    window.scrollTo(0, 0);
+                }, function(error) {
+                    console.error('Erreur lors de l\'envoi:', error);
+                    alert('Une erreur est survenue lors de l\'envoi. Veuillez réessayer.\n\nDétails: ' + (error.text || 'Erreur inconnue'));
+                    showSection('testSection');
+                });
+        });
+
+        // Initialiser la barre de progression au chargement
+        updateProgress();
+    </script>
+</body>
+</html>
